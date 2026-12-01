@@ -695,6 +695,7 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 <h3 id="as-title">Nova assinatura</h3>
 <label class="field"><span>Nome</span><input class="input" id="as-nome" maxlength="60" placeholder="Ex.: Netflix, Spotify, Academia" autocomplete="off"></label>
 <div class="mrow" style="margin-top:0"><label class="field"><span>Valor por m&#xEA;s (R$)</span><input class="input" id="as-valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label class="field"><span>Cobra todo dia</span><input class="input" id="as-dia" inputmode="numeric" maxlength="2" placeholder="10" autocomplete="off"></label></div>
+<div class="field"><span>Ícone</span><div class="cats" id="as-icones"></div></div>
 <div class="field" id="f-asquem"><span>De quem &#xE9;?</span><div class="quick" id="as-quem" style="margin-top:0"></div></div>
 <div class="field hidden" id="f-asst"><span>Situa&#xE7;&#xE3;o</span><div class="quick" id="as-st" style="margin-top:0"></div></div>
 <div class="actions">
@@ -801,7 +802,7 @@ const RCATS = [
 const RCAT = Object.fromEntries(RCATS.map(c => [c.id, c]));
 const QUICK_R = [['Salário', 'salario'], ['Freela', 'extra'], ['Hora extra', 'extra'], ['Bônus', 'extra'], ['13º salário', 'salario'], ['Vale-alimentação', 'beneficio'], ['Venda', 'extra'], ['Rendimentos', 'rendimento'], ['Pix recebido', 'outros']];
 
-const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa' };
+const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa', asIcone: null, asIcManual: false };
 try { st.oculto = localStorage.getItem('nc-oculto') === '1'; } catch (e) {}
 st.mes.setDate(1);
 
@@ -1848,6 +1849,33 @@ $('f-cc').onsubmit = async (ev) => {
 /* ---------- Assinaturas ---------- */
 const AS_ST = { ativa: 'Ativa', pausada: 'Pausada', cancelada: 'Cancelada' };
 function asParte(a, uid) { return a.ambos ? Number(a.valor) / 2 : a.user_id === uid ? Number(a.valor) : 0; }
+
+const ASICS = [
+  { id: 'netflix', e: '🎬', c: '#e50914', n: 'Netflix', k: ['netflix'] },
+  { id: 'spotify', e: '🎧', c: '#1db954', n: 'Spotify', k: ['spotify', 'deezer', 'youtube music', 'apple music', 'tidal', 'amazon music'] },
+  { id: 'youtube', e: '▶️', c: '#ff0033', n: 'YouTube', k: ['youtube', 'premiere'] },
+  { id: 'prime', e: '📦', c: '#00a8e1', n: 'Prime', k: ['prime', 'amazon'] },
+  { id: 'disney', e: '🏰', c: '#113ccf', n: 'Disney+', k: ['disney', 'star+', 'star plus'] },
+  { id: 'max', e: '🍿', c: '#7c3aed', n: 'Max/Filmes', k: ['max', 'hbo', 'globoplay', 'paramount', 'apple tv', 'crunchyroll', 'telecine', 'mubi'] },
+  { id: 'nuvem', e: '☁️', c: '#38bdf8', n: 'Nuvem', k: ['icloud', 'google one', 'drive', 'dropbox', 'onedrive', 'nuvem'] },
+  { id: 'ia', e: '🤖', c: '#10b981', n: 'IA/Apps', k: ['chatgpt', 'openai', 'claude', 'gemini', 'copilot', 'canva', 'notion', 'adobe', 'office', 'microsoft'] },
+  { id: 'jogos', e: '🎮', c: '#6366f1', n: 'Jogos', k: ['xbox', 'playstation', 'psn', 'ps plus', 'nintendo', 'steam', 'game pass', 'gamepass', 'twitch'] },
+  { id: 'academia', e: '🏋️', c: '#f97316', n: 'Academia', k: ['academia', 'smart fit', 'smartfit', 'gym', 'bluefit', 'pilates', 'crossfit', 'yoga'] },
+  { id: 'internet', e: '📶', c: '#06b6d4', n: 'Internet', k: ['internet', 'wifi', 'wi-fi', 'fibra', 'vivo', 'claro', 'tim', 'oi ', 'net '] },
+  { id: 'celular', e: '📱', c: '#8b5cf6', n: 'Celular', k: ['celular', 'plano', 'telefone', 'chip'] },
+  { id: 'delivery', e: '🍔', c: '#ef4444', n: 'Delivery', k: ['ifood', 'rappi', 'clube', 'uber', '99', 'delivery'] },
+  { id: 'saude', e: '💊', c: '#14b8a6', n: 'Saúde', k: ['plano de saude', 'saúde', 'saude', 'unimed', 'dentista', 'terapia', 'psico'] },
+  { id: 'estudo', e: '📚', c: '#eab308', n: 'Estudos', k: ['curso', 'duolingo', 'udemy', 'alura', 'kindle', 'audible', 'livro', 'escola', 'faculdade'] },
+  { id: 'outro', e: '🔁', c: '#a78bfa', n: 'Outro', k: [] }
+];
+const ASIC = Object.fromEntries(ASICS.map(x => [x.id, x]));
+function asAdivinhar(nome) { const n = ' ' + String(nome || '').toLowerCase() + ' '; for (const c of ASICS) if (c.k.some(k => n.includes(k))) return c.id; return 'outro'; }
+function icoDe(a) { return ASIC[a.icone] || ASIC[asAdivinhar(a.nome)] || ASIC.outro; }
+function pintarAsIcones() {
+  const box = $('as-icones'); box.innerHTML = '';
+  ASICS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cat' + (st.asIcone === c.id ? ' on' : ''); b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = c.e; b.querySelector('span').textContent = c.n; b.onclick = () => { st.asIcone = c.id; st.asIcManual = true; pintarAsIcones(); }; box.appendChild(b); });
+}
+$('as-nome').addEventListener('input', () => { if (!st.asIcManual) { st.asIcone = asAdivinhar($('as-nome').value); pintarAsIcones(); } });
 function renderAssin() {
   const box = $('as-lista'); if (!box) return;
   const ativas = st.assin.filter(a => a.status === 'ativa'), tot = ativas.reduce((s, a) => s + Number(a.valor), 0);
@@ -1862,7 +1890,7 @@ function renderAssin() {
   lista.forEach(a => {
     const el = document.createElement('div'); el.className = 'item' + (a.status !== 'ativa' ? ' paid' : '');
     el.innerHTML = '<div class="ic"></div><div class="mid"><div class="t"></div><div class="s"><span class="av"></span><span class="wh"></span></div></div><div class="val"><span class="vv"></span><small></small></div>';
-    el.querySelector('.ic').textContent = '🔁'; el.querySelector('.ic').style.background = '#8b5cf626';
+    const ic = icoDe(a); el.querySelector('.ic').textContent = ic.e; el.querySelector('.ic').style.background = ic.c + '33';
     el.querySelector('.t').textContent = a.nome;
     if (a.ambos) { const v = el.querySelector('.av'); v.textContent = '👫'; v.style.background = 'var(--card2)'; } else pintarAv(el.querySelector('.av'), a.user_id);
     el.querySelector('.wh').textContent = (a.ambos ? 'Dos dois' : nomeDe(a.user_id)) + ' · todo dia ' + a.dia;
@@ -1885,15 +1913,15 @@ function pintarAsSt() {
   Object.entries(AS_ST).forEach(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = st.asSt === k ? 'on' : ''; b.textContent = n; b.onclick = () => { st.asSt = k; pintarAsSt(); }; $('as-st').appendChild(b); });
 }
 function abrirAssin(a) {
-  st.asEdit = a ? a.id : null; st.asQuem = a ? (a.ambos ? 'ambos' : a.user_id) : st.user.id; st.asSt = a ? a.status : 'ativa';
+  st.asEdit = a ? a.id : null; st.asQuem = a ? (a.ambos ? 'ambos' : a.user_id) : st.user.id; st.asSt = a ? a.status : 'ativa'; st.asIcone = a ? icoDe(a).id : 'outro'; st.asIcManual = !!(a && a.icone);
   $('as-title').textContent = a ? 'Editar assinatura' : 'Nova assinatura';
   $('as-nome').value = a ? a.nome : ''; $('as-valor').value = a ? Number(a.valor).toFixed(2).replace('.', ',') : ''; $('as-dia').value = a ? a.dia : '';
   $('f-asst').classList.toggle('hidden', !a); $('as-excluir').classList.toggle('hidden', !a); $('as-err').textContent = '';
-  pintarAsQuem(); pintarAsSt();
+  pintarAsQuem(); pintarAsSt(); pintarAsIcones();
   closeSheets(); $('sh-as').classList.remove('hidden'); if (!a) setTimeout(() => $('as-nome').focus(), 80);
 }
 $('b-nova-as').onclick = () => abrirAssin(null);
-const erroAs = (e) => /fin_assinaturas|schema cache|relation/i.test((e && e.message) || '') ? 'Falta rodar o arquivo assinaturas.sql no Supabase.' : errMsg(e);
+const erroAs = (e) => /fin_assinaturas|icone|schema cache|relation/i.test((e && e.message) || '') ? 'Falta rodar o arquivo assinaturas.sql no Supabase.' : errMsg(e);
 $('f-as').onsubmit = async (ev) => {
   ev.preventDefault();
   const nome = $('as-nome').value.trim(), v = parseValor($('as-valor').value), dia = parseInt($('as-dia').value, 10);
@@ -1902,7 +1930,7 @@ $('f-as').onsubmit = async (ev) => {
   if (!(dia >= 1 && dia <= 31)) return void ($('as-err').textContent = 'Digite o dia da cobrança (1 a 31).');
   const ambos = st.asQuem === 'ambos', atual = st.asEdit ? st.assin.find(x => x.id === st.asEdit) : null;
   const dono = ambos ? (atual ? atual.user_id : st.user.id) : (st.asQuem || st.user.id);
-  const row = { nome, valor: v, dia, ambos, user_id: dono, status: st.asSt || 'ativa' };
+  const row = { nome, valor: v, dia, ambos, user_id: dono, status: st.asSt || 'ativa', icone: st.asIcone || 'outro' };
   $('as-salvar').disabled = true;
   const { error } = st.asEdit ? await sb.from('fin_assinaturas').update(row).eq('id', st.asEdit) : await sb.from('fin_assinaturas').insert({ ...row, casal_id: st.membro.casal_id });
   $('as-salvar').disabled = false;
