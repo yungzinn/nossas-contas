@@ -873,7 +873,7 @@ $('f-auth').onsubmit = async (ev) => {
     if (st.signup) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
-      if (!data.session) { $('a-err').textContent = 'Conta criada! Abra o link que enviamos para ' + email + ' e depois entre aqui.'; st.signup = true; $('a-toggle').click(); }
+      if (!data.session) { st.signup = true; $('a-toggle').click(); $('a-err').textContent = 'Conta criada! Abra o link que enviamos para ' + email + ' (veja o spam) e depois entre aqui. Se j\u00e1 tinha conta com esse e-mail, apenas entre.'; }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
