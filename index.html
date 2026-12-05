@@ -476,6 +476,15 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 <div class="seg" id="as-seg"><button data-f="ativa" class="on">Ativas</button><button data-f="pausada">Pausadas</button><button data-f="cancelada">Canceladas</button></div>
 <div id="as-lista"></div>
 </section>
+<!-- Grandes compras -->
+<section id="t-desejos" class="hidden">
+<div class="pagehead"><h2>Grandes compras</h2><button class="vadd" id="b-novo-ds">+ Novo item</button></div>
+<div class="muted small" style="margin-top:6px">Falta comprar: <b id="ds-total" style="color:var(--ink)">R$ 0,00</b> &middot; <span id="ds-qtd"></span></div>
+<div class="muted small" id="ds-prios" style="margin-top:4px"></div>
+<div class="seg" id="ds-seg"><button data-f="pensando" class="on">Pensando</button><button data-f="comprado">Comprados</button></div>
+<div class="seg" id="ds-ord"><button data-o="prio" class="on">Por prioridade</button><button data-o="preco">Por pre&#xE7;o</button><button data-o="comodo">Por c&#xF4;modo</button></div>
+<div id="ds-lista"></div>
+</section>
 <!-- Cartoes -->
 <section id="t-cartoes" class="hidden">
 <div class="pagehead"><h2>Cart&#xF5;es</h2><button class="vadd" id="b-novo-cart">+ Novo cart&#xE3;o</button></div>
@@ -518,7 +527,7 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 <div class="side-bg" id="side-bg"></div>
 <aside class="side hidden" id="side">
 <div class="brand"><img src="icon.svg" alt=""><b>Nossas Contas</b></div>
-<button class="sitem on" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>In&#xED;cio</span></button><button class="sitem" data-tab="trans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg><span>Transa&#xE7;&#xF5;es</span></button><button class="sitem" data-tab="renda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5c0-1.4-1.3-2-3-2s-3 .8-3 2c0 2.8 6 1.4 6 4.3 0 1.3-1.3 2.2-3 2.2s-3-.7-3-2"/></svg><span>Or&#xE7;amento</span></button><button class="sitem" data-tab="cartoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><span>Cart&#xF5;es</span></button><button class="sitem" data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></button><button class="sitem" data-tab="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="10" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg><span>Lista de compras</span></button><button class="sitem" data-tab="assin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg><span>Assinaturas</span></button><button class="sitem" data-tab="grafico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/></svg><span>Estat&#xED;sticas</span></button>
+<button class="sitem on" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>In&#xED;cio</span></button><button class="sitem" data-tab="trans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg><span>Transa&#xE7;&#xF5;es</span></button><button class="sitem" data-tab="renda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5c0-1.4-1.3-2-3-2s-3 .8-3 2c0 2.8 6 1.4 6 4.3 0 1.3-1.3 2.2-3 2.2s-3-.7-3-2"/></svg><span>Or&#xE7;amento</span></button><button class="sitem" data-tab="cartoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><span>Cart&#xF5;es</span></button><button class="sitem" data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></button><button class="sitem" data-tab="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="10" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg><span>Lista de compras</span></button><button class="sitem" data-tab="desejos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2 15a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3H2z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg><span>Grandes compras</span></button><button class="sitem" data-tab="assin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg><span>Assinaturas</span></button><button class="sitem" data-tab="grafico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/></svg><span>Estat&#xED;sticas</span></button>
 <div class="sp"></div>
 <button class="sitem" data-tab="ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/></svg><span>Ajuda</span></button><button class="sitem" data-tab="conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configura&#xE7;&#xF5;es</span></button>
 </aside>
@@ -689,6 +698,24 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 </form>
 </div>
 <!-- Folha: cartao (criar/editar) -->
+<div class="sheet-bg hidden" id="sh-ds">
+<form class="sheet" id="f-ds">
+<div class="grab"></div>
+<h3 id="ds-title">Novo item</h3>
+<label class="field"><span>O que querem comprar?</span><input class="input" id="ds-nome" maxlength="80" placeholder="Ex.: Sof&#xE1; 3 lugares, Geladeira" autocomplete="off"></label>
+<label class="field"><span>Pre&#xE7;o estimado (R$)</span><input class="input" id="ds-preco" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+<div class="field"><span>Prioridade</span><div class="quick" id="ds-prio" style="margin-top:0"></div></div>
+<div class="field"><span>C&#xF4;modo</span><div class="quick" id="ds-com" style="margin-top:0"></div></div>
+<label class="field"><span>Link da loja (opcional)</span><input class="input" id="ds-link" type="url" inputmode="url" maxlength="500" placeholder="https://..." autocomplete="off"></label>
+<div class="field hidden" id="f-dsst"><span>Situa&#xE7;&#xE3;o</span><div class="quick" id="ds-st" style="margin-top:0"></div></div>
+<div class="actions">
+<button class="btn" type="submit" id="ds-salvar">Salvar item</button>
+<button class="btn danger hidden" type="button" id="ds-excluir">Excluir item</button>
+<button class="btn ghost" type="button" data-close>Cancelar</button>
+</div>
+<div class="err" id="ds-err"></div>
+</form>
+</div>
 <div class="sheet-bg hidden" id="sh-as">
 <form class="sheet" id="f-as">
 <div class="grab"></div>
@@ -802,7 +829,7 @@ const RCATS = [
 const RCAT = Object.fromEntries(RCATS.map(c => [c.id, c]));
 const QUICK_R = [['Salário', 'salario'], ['Freela', 'extra'], ['Hora extra', 'extra'], ['Bônus', 'extra'], ['13º salário', 'salario'], ['Vale-alimentação', 'beneficio'], ['Venda', 'extra'], ['Rendimentos', 'rendimento'], ['Pix recebido', 'outros']];
 
-const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa', asIcone: null, asIcManual: false };
+const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa', asIcone: null, asIcManual: false, desejos: [], dsErro: false, dsEdit: null, dsFiltro: 'pensando', dsOrd: 'prio', dsPrio: 'logo', dsCom: 'sala', dsSt: 'pensando' };
 try { st.oculto = localStorage.getItem('nc-oculto') === '1'; } catch (e) {}
 st.mes.setDate(1);
 
@@ -873,7 +900,7 @@ $('f-auth').onsubmit = async (ev) => {
     if (st.signup) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
-      if (!data.session) { $('a-err').textContent = 'Conta criada! Abra o link que enviamos para ' + email + ' e depois entre aqui.'; st.signup = true; $('a-toggle').click(); }
+      if (!data.session) { st.signup = true; $('a-toggle').click(); $('a-err').textContent = 'Conta criada! Abra o link que enviamos para ' + email + ' (veja o spam) e depois entre aqui. Se j\u00e1 tinha conta com esse e-mail, apenas entre.'; }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -970,6 +997,7 @@ function assinar() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_compras', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_saldos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_assinaturas', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_desejos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .subscribe();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rec(); });
 }
@@ -1043,6 +1071,7 @@ function render() {
   renderMetas();
   renderCartoes();
   renderAssin();
+  renderDesejos();
   pintarConvite();
 }
 
@@ -1214,7 +1243,7 @@ function pintarConvite() {
 }
 function irPara(tab) {
   st.tab = tab; setTimeout(barraFixa, 50);
-  ['inicio', 'trans', 'grafico', 'compras', 'metas', 'cartoes', 'assin', 'renda', 'conta', 'ajuda'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== tab));
+  ['inicio', 'trans', 'grafico', 'compras', 'metas', 'cartoes', 'assin', 'desejos', 'renda', 'conta', 'ajuda'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== tab));
   fecharMenu();
   document.querySelectorAll('.sitem[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.nav .tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -1567,8 +1596,10 @@ const qCar = () => sb.from('fin_cartoes').select('*').order('criado_em');
 const qCcm = () => sb.from('fin_cartoes_compras').select('*').order('criado_em', { ascending: false });
 const qSal = () => sb.from('fin_saldos').select('*');
 const qAss = () => sb.from('fin_assinaturas').select('*').order('criado_em');
+const qDes = () => sb.from('fin_desejos').select('*').order('criado_em');
 async function carregarMC() {
-  const [a, b, c, d, e, f] = await Promise.all([qMet(), qMov(), qCar(), qCcm(), qSal(), qAss()]);
+  const [a, b, c, d, e, f, g] = await Promise.all([qMet(), qMov(), qCar(), qCcm(), qSal(), qAss(), qDes()]);
+  st.dsErro = !!g.error; st.desejos = g.data || [];
   st.asErro = !!f.error; st.assin = f.data || [];
   st.sdErro = !!e.error; st.saldos = e.data || [];
   st.mcErro = !!(a.error || b.error || c.error || d.error);
@@ -1945,6 +1976,80 @@ $('as-excluir').onclick = async () => {
   const { error } = await sb.from('fin_assinaturas').delete().eq('id', st.asEdit);
   if (error) return toast(erroAs(error));
   await carregarMC(); closeSheets(); render(); toast('Assinatura excluída');
+};
+
+/* ---------- Grandes compras (móveis e itens importantes) ---------- */
+const DS_PRIO = { urgente: ['🔴', 'Urgente'], logo: ['🟡', 'Quero logo'], umdia: ['🟢', 'Um dia'] };
+const DS_ORD = { urgente: 0, logo: 1, umdia: 2 };
+const DS_COM = { sala: ['🛋️', 'Sala'], quarto: ['🛏️', 'Quarto'], cozinha: ['🍳', 'Cozinha'], banheiro: ['🚿', 'Banheiro'], servico: ['🧺', 'Área de serviço'], varanda: ['🪴', 'Varanda'], outros: ['📦', 'Outros'] };
+const erroDs = (e) => /fin_desejos|schema cache|relation/i.test((e && e.message) || '') ? 'Falta rodar o arquivo atualizar.sql no Supabase.' : errMsg(e);
+function renderDesejos() {
+  const box = $('ds-lista'); if (!box) return;
+  box.innerHTML = '';
+  const falta = st.desejos.filter(x => x.status !== 'comprado');
+  const tot = falta.reduce((s, x) => s + Number(x.preco), 0);
+  $('ds-total').textContent = fmt(tot);
+  $('ds-qtd').textContent = falta.length + (falta.length === 1 ? ' item' : ' itens');
+  $('ds-prios').textContent = Object.keys(DS_PRIO).map(k => DS_PRIO[k][0] + ' ' + fmt(falta.filter(x => x.prioridade === k).reduce((s, x) => s + Number(x.preco), 0))).join('  ·  ');
+  document.querySelectorAll('#ds-seg button').forEach(b => { b.classList.toggle('on', b.dataset.f === st.dsFiltro); b.textContent = (b.dataset.f === 'pensando' ? 'Pensando' : 'Comprados') + ' (' + st.desejos.filter(x => (x.status === 'comprado') === (b.dataset.f === 'comprado')).length + ')'; });
+  document.querySelectorAll('#ds-ord button').forEach(b => b.classList.toggle('on', b.dataset.o === st.dsOrd));
+  if (st.dsErro) { box.innerHTML = '<div class="empty"><div class="e">🛋️</div>Falta rodar o arquivo <b>atualizar.sql</b> no Supabase para liberar as Grandes compras.</div>'; return; }
+  const lista = st.desejos.filter(x => (x.status === 'comprado') === (st.dsFiltro === 'comprado'));
+  if (!lista.length) { box.innerHTML = '<div class="empty"><div class="e">🛋️</div>' + (st.dsFiltro === 'pensando' ? 'Nenhum item ainda.<br>Toque em <b>+ Novo item</b> para anotar o que querem comprar.' : 'Nada comprado ainda.') + '</div>'; return; }
+  lista.sort((x, y) => st.dsOrd === 'preco' ? Number(y.preco) - Number(x.preco)
+    : st.dsOrd === 'comodo' ? (x.comodo || '').localeCompare(y.comodo || '') || (DS_ORD[x.prioridade] - DS_ORD[y.prioridade])
+    : (DS_ORD[x.prioridade] - DS_ORD[y.prioridade]) || Number(y.preco) - Number(x.preco));
+  lista.forEach(x => {
+    const c = DS_COM[x.comodo] || DS_COM.outros, p = DS_PRIO[x.prioridade] || DS_PRIO.logo;
+    const el = document.createElement('div'); el.className = 'item' + (x.status === 'comprado' ? ' paid' : '');
+    el.innerHTML = '<div class="ic"></div><div class="mid"><div class="t"></div><div class="s"><span class="wh"></span></div></div><div class="val"><span class="vv"></span><small></small></div>';
+    el.querySelector('.ic').textContent = c[0];
+    el.querySelector('.t').textContent = x.nome;
+    el.querySelector('.wh').textContent = p[0] + ' ' + p[1] + ' · ' + c[1];
+    el.querySelector('.vv').textContent = fmt(x.preco);
+    const sm = el.querySelector('small');
+    if (/^https?:\/\//i.test(x.link || '')) { const a = document.createElement('a'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '🔗 ver na loja'; a.onclick = (e) => e.stopPropagation(); sm.appendChild(a); }
+    el.onclick = () => abrirDesejo(x);
+    box.appendChild(el);
+  });
+}
+document.querySelectorAll('#ds-seg button').forEach(b => b.onclick = () => { st.dsFiltro = b.dataset.f; renderDesejos(); });
+document.querySelectorAll('#ds-ord button').forEach(b => b.onclick = () => { st.dsOrd = b.dataset.o; renderDesejos(); });
+function pintarDsOpcoes() {
+  const mk = (box, obj, atual, set, fmtL) => { box.innerHTML = ''; Object.entries(obj).forEach(([k, v]) => { const b = document.createElement('button'); b.type = 'button'; b.className = atual === k ? 'on' : ''; b.textContent = fmtL(v); b.onclick = () => { set(k); pintarDsOpcoes(); }; box.appendChild(b); }); };
+  mk($('ds-prio'), DS_PRIO, st.dsPrio, k => st.dsPrio = k, v => v[0] + ' ' + v[1]);
+  mk($('ds-com'), DS_COM, st.dsCom, k => st.dsCom = k, v => v[0] + ' ' + v[1]);
+  mk($('ds-st'), { pensando: 'Ainda pensando', comprado: '✅ Já comprado' }, st.dsSt, k => st.dsSt = k, v => v);
+}
+function abrirDesejo(x) {
+  st.dsEdit = x ? x.id : null; st.dsPrio = x ? x.prioridade : 'logo'; st.dsCom = x ? x.comodo : 'sala'; st.dsSt = x ? x.status : 'pensando';
+  $('ds-title').textContent = x ? 'Editar item' : 'Novo item';
+  $('ds-nome').value = x ? x.nome : ''; $('ds-preco').value = x ? Number(x.preco).toFixed(2).replace('.', ',') : ''; $('ds-link').value = x ? (x.link || '') : '';
+  $('f-dsst').classList.toggle('hidden', !x); $('ds-excluir').classList.toggle('hidden', !x); $('ds-err').textContent = '';
+  pintarDsOpcoes();
+  closeSheets(); $('sh-ds').classList.remove('hidden'); if (!x) setTimeout(() => $('ds-nome').focus(), 80);
+}
+$('b-novo-ds').onclick = () => abrirDesejo(null);
+$('f-ds').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const nome = $('ds-nome').value.trim(), v = $('ds-preco').value.trim() ? parseValor($('ds-preco').value) : 0, link = $('ds-link').value.trim();
+  if (!nome) return void ($('ds-err').textContent = 'Diga o que querem comprar.');
+  if (Number.isNaN(v) || v < 0) return void ($('ds-err').textContent = 'Preço inválido. Ex.: 1899,90');
+  if (link && !/^https?:\/\//i.test(link)) return void ($('ds-err').textContent = 'O link precisa começar com http:// ou https://');
+  const row = { nome, preco: v, prioridade: st.dsPrio, comodo: st.dsCom, link: link || null, status: st.dsSt || 'pensando' };
+  $('ds-salvar').disabled = true;
+  const { error } = st.dsEdit ? await sb.from('fin_desejos').update(row).eq('id', st.dsEdit) : await sb.from('fin_desejos').insert({ ...row, casal_id: st.membro.casal_id, user_id: st.user.id });
+  $('ds-salvar').disabled = false;
+  if (error) { $('ds-err').textContent = erroDs(error); return; }
+  const novo = !st.dsEdit; await carregarMC(); closeSheets(); render(); toast(novo ? '✓ Item adicionado' : 'Item atualizado');
+};
+$('ds-excluir').onclick = async () => {
+  const b = $('ds-excluir');
+  if (b.dataset.s !== '1') { b.dataset.s = '1'; b.textContent = 'Toque de novo para excluir'; setTimeout(() => { b.dataset.s = ''; b.textContent = 'Excluir item'; }, 3500); return; }
+  b.dataset.s = ''; b.textContent = 'Excluir item';
+  const { error } = await sb.from('fin_desejos').delete().eq('id', st.dsEdit);
+  if (error) return toast(erroDs(error));
+  await carregarMC(); closeSheets(); render(); toast('Item excluído');
 };
 $('q-metas').onclick = () => irPara('metas');
 $('q-cart').onclick = () => irPara('cartoes');
