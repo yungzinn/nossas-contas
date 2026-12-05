@@ -2008,7 +2008,7 @@ function renderDesejos() {
     el.querySelector('.wh').textContent = p[0] + ' ' + p[1] + ' · ' + c[1];
     el.querySelector('.vv').textContent = fmt(x.preco);
     const sm = el.querySelector('small');
-    if (/^https?:\/\//i.test(x.link || '')) { const a = document.createElement('a'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '🔗 ver na loja'; a.onclick = (e) => e.stopPropagation(); sm.appendChild(a); }
+    if (/^https?:\/\//i.test(x.link || '')) { const a = document.createElement('a'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '🔗 ver na loja'; a.style.cssText = 'color:#c4b5fd;text-decoration:underline'; a.onclick = (e) => e.stopPropagation(); sm.appendChild(a); }
     el.onclick = () => abrirDesejo(x);
     box.appendChild(el);
   });
