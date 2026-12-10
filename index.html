@@ -2090,9 +2090,10 @@ function renderCartoes() {
   st.cartoes.forEach(c => {
     const f = fatura(c), pg = pagoFat(c), usado = faltaFat(c), lim = Number(c.limite), pct = lim > 0 ? Math.min(100, usado / lim * 100) : 0;
     const w = document.createElement('div');
-    w.innerHTML = '<div class="ccard"><div class="ct"><span class="n"></span><span class="pg"></span></div><div class="cl" style="margin-top:12px">Fatura atual</div><div class="cv"></div><div class="cl vv"></div><div class="cbar"><div></div></div><div class="cr"><span class="us"></span><span class="lm"></span></div><div class="cinfo"><div>Dispon\u00edvel<b class="dp"></b></div><div>Limite total<b class="lt"></b></div></div></div><div class="cact"><button class="b0" type="button">✅ Pagar fatura</button><button class="b1" type="button">🛍️ Lançar compra</button><button class="b2" type="button">✏️ Editar</button></div>';
+    w.innerHTML = '<div class="ccard"><div class="ct"><span class="n"></span><span class="pg"></span></div><div class="cl fl" style="margin-top:12px">Fatura atual</div><div class="cv"></div><div class="cl vv"></div><div class="cbar"><div></div></div><div class="cr"><span class="us"></span><span class="lm"></span></div><div class="cinfo"><div>Dispon\u00edvel<b class="dp"></b></div><div>Limite total<b class="lt"></b></div></div></div><div class="cact"><button class="b0" type="button">✅ Pagar fatura</button><button class="b1" type="button">🛍️ Lançar compra</button><button class="b2" type="button">✏️ Editar</button></div>';
     const cc = w.querySelector('.ccard'); cc.style.background = grad(c.cor);
-    w.querySelector('.n').textContent = c.nome; w.querySelector('.cv').textContent = fmt(f);
+    w.querySelector('.n').textContent = c.nome; w.querySelector('.cv').textContent = fmt(pg > 0 ? usado : f);
+    if (pg > 0) w.querySelector('.fl').textContent = 'Falta pagar · fatura de ' + fmt(f);
     w.querySelector('.vv').textContent = (c.fechamento ? 'Fecha ' + diaTxt(c, c.fechamento) + ' · ' : '') + 'Vence ' + vencTxt(c); w.querySelector('.cbar div').style.width = pct + '%';
     const pe = w.querySelector('.pg');
     if (pg > 0 && usado <= 0) { pe.textContent = '✓ Paga'; pe.className = 'pg ok'; }
