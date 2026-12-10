@@ -1081,11 +1081,12 @@ function assinar() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_metas_mov', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_compras', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_pagamentos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_saldos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_assinaturas', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_desejos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
-    .subscribe();
+    ;
+  if (!st.cpErro) st.canal.on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_pagamentos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec);
+  st.canal.subscribe();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rec(); });
 }
 
