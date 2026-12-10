@@ -2183,8 +2183,13 @@ function sugerirConta(c) {
   return doMes.find(d => catDe(d).id === 'cartao' && d.nome.toLowerCase().includes(nm)) || null;
 }
 function cartaoDaConta(d) { return st.cartoes.find(c => c.despesa_id === d.id) || null; }
-function abrirPagar(c) {
-  if (st.cpErro) return toast('Falta rodar o arquivo pagar-fatura.sql no Supabase.');
+async function abrirPagar(c) {
+  if (st.cpErro) {
+    const h = await qCpg();
+    if (h.error) { console.warn('fin_cartoes_pagamentos', h.error); return toast('Falta rodar o arquivo pagar-fatura.sql no Supabase. (' + (h.error.message || h.error.code || 'erro') + ')'); }
+    st.cpErro = false; st.cpag = h.data || [];
+    if (st.canal) { try { sb.removeChannel(st.canal); } catch (e) {} st.canal = null; assinar(); }
+  }
   st.ctId = c.id; st.pgModo = faltaFat(c) > 0 || !pagoFat(c) ? 'tudo' : 'parte'; $('pg-err').textContent = '';
   const doMes = fixas().concat(varis()), lig = sugerirConta(c), sel = $('pg-conta'); sel.innerHTML = '';
   const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
