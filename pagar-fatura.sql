@@ -37,3 +37,7 @@ begin
     alter publication supabase_realtime add table public.fin_cartoes_pagamentos;
   end if;
 end $$;
+
+-- Permissão para o app ler e gravar os pagamentos.
+grant select, insert, update, delete on public.fin_cartoes_pagamentos to authenticated;
+notify pgrst, 'reload schema';
