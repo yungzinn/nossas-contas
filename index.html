@@ -183,6 +183,14 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 .cact{display:flex;gap:8px;margin-top:8px}
 .cact .b1{background:var(--g1);color:#fff;border-radius:99px;padding:9px 16px;font-weight:600;font-size:13px}
 .cact .b2{padding:9px 12px;font-size:13px;color:var(--muted)}
+.cact .b0{background:var(--ok);color:#0b1f17;border-radius:99px;padding:9px 14px;font-weight:600;font-size:13px}
+.ccard .pg{font-size:11px;font-weight:600;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 9px}
+.ccard .pg.ok{background:#34d399;color:#0b1f17}
+.pg-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.pg-sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 4px;font-size:11px;color:var(--muted)}
+.pg-sum b{display:block;color:var(--ink);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pg-sum .g b{color:var(--ok)} .pg-sum .w b{color:var(--warn)}
+#pg-lista b{color:var(--ok)}
 .swatch{display:flex;gap:10px;margin-top:6px}
 .swatch button{width:34px;height:34px;border-radius:50%;border:2px solid transparent}
 .swatch button.on{border-color:#fff}
@@ -827,8 +835,27 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 <h3 id="cd-nome"></h3>
 <div class="sub" id="cd-sub"></div>
 <div class="hist" id="cd-lista"></div>
-<button class="btn ghost" data-close type="button" style="margin-top:14px">Fechar</button>
+<button class="btn" type="button" id="cd-pagar" style="margin-top:14px">&#x2705; Pagar fatura</button>
+<button class="btn ghost" data-close type="button" style="margin-top:10px">Fechar</button>
 </div>
+</div>
+<!-- Folha: pagar fatura do cartao -->
+<div class="sheet-bg hidden" id="sh-pag">
+<form class="sheet" id="f-pag">
+<div class="grab"></div>
+<h3 id="pg-title">Pagar fatura</h3>
+<div class="sub" id="pg-sub"></div>
+<div class="pg-sum" id="pg-sum"></div>
+<div class="quick" id="pg-modo" style="justify-content:center;margin-top:14px"><button type="button" data-m="tudo">Paguei tudo</button><button type="button" data-m="parte">Paguei uma parte</button></div>
+<div class="amount"><span>R$</span><input id="pg-valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+<label class="field"><span>Conta ligada em Contas do m&#xEA;s <small class="muted">(fica paga quando faltar zero)</small></span><select class="input" id="pg-conta"></select></label>
+<div class="hist" id="pg-lista"></div>
+<div class="actions">
+<button class="btn" type="submit" id="pg-salvar">Confirmar pagamento</button>
+<button class="btn ghost" type="button" data-close>Cancelar</button>
+</div>
+<div class="err" id="pg-err"></div>
+</form>
 </div>
 <!-- Folha: saldo bancario -->
 <div class="sheet-bg hidden" id="sh-saldo">
@@ -884,7 +911,7 @@ const RCATS = [
 const RCAT = Object.fromEntries(RCATS.map(c => [c.id, c]));
 const QUICK_R = [['Salário', 'salario'], ['Freela', 'extra'], ['Hora extra', 'extra'], ['Bônus', 'extra'], ['13º salário', 'salario'], ['Vale-alimentação', 'beneficio'], ['Venda', 'extra'], ['Rendimentos', 'rendimento'], ['Pix recebido', 'outros']];
 
-const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa', asIcone: null, asIcManual: false, desejos: [], dsErro: false, dsEdit: null, dsFiltro: 'pensando', dsOrd: 'prio', dsPrio: 'logo', dsCom: 'sala', dsSt: 'pensando' };
+const st = { user: null, membro: null, membros: [], despesas: [], pagos: new Set(), filtro: 'todos', mes: new Date(), editId: null, canal: null, signup: false, tab: 'inicio', cat: 'outros', catManual: false, dia: null, tipo: 'fixa', fech: {}, rendas: [], oculto: false, rEdit: null, rTipo: 'fixa', rQuem: null, rCat: null, codigo: null, convite: null, cItens: [], cMarcas: new Set(), cTot: null, cFixo: true, cErro: false, metas: [], movs: [], cartoes: [], ccomp: [], cpag: [], cpErro: false, mcErro: false, mdId: null, ctId: null, movModo: 'g', meEdit: null, caEdit: null, meCor: 0, caCor: 0, saldos: [], sdErro: false, dQuem: null, assin: [], asErro: false, asEdit: null, asQuem: null, asFiltro: 'ativa', asIcone: null, asIcManual: false, desejos: [], dsErro: false, dsEdit: null, dsFiltro: 'pensando', dsOrd: 'prio', dsPrio: 'logo', dsCom: 'sala', dsSt: 'pensando' };
 try { st.oculto = localStorage.getItem('nc-oculto') === '1'; } catch (e) {}
 st.mes.setDate(1);
 
@@ -1054,6 +1081,7 @@ function assinar() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_metas_mov', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_compras', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_cartoes_pagamentos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_saldos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_assinaturas', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fin_desejos', filter: 'casal_id=eq.' + st.membro.casal_id }, rec)
@@ -1244,7 +1272,8 @@ function pintarLista(box, lista, variavel, vazio) {
     el.querySelector('.wh').textContent = donoTxt(d) + ' · ' + c.n + (variavel ? (d.data ? ' · ' + dataBR(d.data) : '') : (d.vencimento ? ' · dia ' + d.vencimento : ''));
     el.querySelector('.vv').textContent = fmt(d.valor);
     const sm = el.querySelector('small');
-    sm.textContent = paid ? 'Pago' : 'A pagar';
+    const cl = !paid && st.cartoes ? cartaoDaConta(d) : null;
+    sm.textContent = paid ? 'Pago' : cl && pagoFat(cl) > 0 && faltaFat(cl) > 0 ? 'Falta ' + fmt(faltaFat(cl)) : 'A pagar';
     el.querySelector('.chk').onclick = () => alternarPago(d);
     el.querySelector('.mid').onclick = el.querySelector('.val').onclick = el.querySelector('.ic').onclick = () => abrirDespesa(d);
     box.appendChild(el);
@@ -1829,6 +1858,11 @@ $('gs-excluir').onclick = async () => {
 /* ---------- Novidades ---------- */
 // Para cada versão nova, adicione um objeto NO TOPO desta lista.
 const NOVIDADES = [
+  { versao: 'Versão de 10/12/2026', itens: [
+    ['✅', 'Pagar fatura do cartão', 'Na aba Cartões, toque em "Pagar fatura": pague tudo ou só uma parte. O limite disponível volta na hora e o cartão mostra quanto falta.'],
+    ['🧾', 'Histórico de pagamentos', 'A folha de pagar fatura lista cada pagamento, com data e quem pagou. Dá para apagar um pagamento errado.'],
+    ['🔗', 'Conta do cartão ligada', 'Escolha a conta do cartão em Contas do mês: ela mostra quanto falta e fica paga sozinha quando a fatura é quitada.'],
+    ['⚙️', 'Para ativar', 'Rodem o arquivo pagar-fatura.sql no SQL Editor do Supabase uma vez.'] ] },
   { versao: 'Versão de 05/12/2026', itens: [
     ['🧾', 'Notas fiscais nas compras', 'Na Lista de compras, anexe foto ou PDF da nota de cada mês (até 8 por compra).'],
     ['📊', 'Comparar preços', 'Anote o preço de cada item (✏️) e veja o histórico, o mais barato, o mais caro e quanto subiu ou desceu. O botão "Comparar preços e compras" mostra o total de cada mês lado a lado.'],
@@ -1861,8 +1895,10 @@ const qCcm = () => sb.from('fin_cartoes_compras').select('*').order('criado_em',
 const qSal = () => sb.from('fin_saldos').select('*');
 const qAss = () => sb.from('fin_assinaturas').select('*').order('criado_em');
 const qDes = () => sb.from('fin_desejos').select('*').order('criado_em');
+const qCpg = () => sb.from('fin_cartoes_pagamentos').select('*').order('criado_em', { ascending: false });
 async function carregarMC() {
-  const [a, b, c, d, e, f, g] = await Promise.all([qMet(), qMov(), qCar(), qCcm(), qSal(), qAss(), qDes()]);
+  const [a, b, c, d, e, f, g, h] = await Promise.all([qMet(), qMov(), qCar(), qCcm(), qSal(), qAss(), qDes(), qCpg()]);
+  st.cpErro = !!h.error; st.cpag = h.data || [];
   st.dsErro = !!g.error; st.desejos = g.data || [];
   st.asErro = !!f.error; st.assin = f.data || [];
   st.sdErro = !!e.error; st.saldos = e.data || [];
@@ -2032,6 +2068,9 @@ $('md-excluir').onclick = async () => {
   await carregarMC(); closeSheets(); render(); toast('Meta excluída');
 };
 function fatura(c, k) { return st.ccomp.filter(x => x.cartao_id === c.id && x.mes === (k || mesKey())).reduce((s, x) => s + Number(x.valor), 0); }
+function pagosFat(c, k) { return (st.cpag || []).filter(x => x.cartao_id === c.id && x.mes === (k || mesKey())); }
+function pagoFat(c, k) { return Math.round(pagosFat(c, k).reduce((s, x) => s + Number(x.valor), 0) * 100) / 100; }
+function faltaFat(c, k) { return Math.max(0, Math.round((fatura(c, k) - pagoFat(c, k)) * 100) / 100); }
 function vencTxt(c) {
   const y = st.mes.getFullYear(), m = st.mes.getMonth(), dia = Math.min(c.vencimento, new Date(y, m + 1, 0).getDate());
   return String(dia).padStart(2, '0') + '/' + String(m + 1).padStart(2, '0') + '/' + y;
@@ -2048,27 +2087,34 @@ function renderCartoes() {
   if (st.mcErro) { box.innerHTML = '<div class="empty"><div class="e">💳</div>Falta rodar o arquivo <b>atualizar.sql</b> no Supabase.</div>'; return; }
   if (!st.cartoes.length) { box.innerHTML = '<div class="empty"><div class="e">💳</div>Nenhum cartão ainda.<br>Toque em <b>Novo cartão</b> para cadastrar.</div>'; }
   st.cartoes.forEach(c => {
-    const f = fatura(c), lim = Number(c.limite), pct = lim > 0 ? Math.min(100, f / lim * 100) : 0;
+    const f = fatura(c), pg = pagoFat(c), usado = faltaFat(c), lim = Number(c.limite), pct = lim > 0 ? Math.min(100, usado / lim * 100) : 0;
     const w = document.createElement('div');
-    w.innerHTML = '<div class="ccard"><div class="ct"><span class="n"></span><span>💳</span></div><div class="cl" style="margin-top:12px">Fatura atual</div><div class="cv"></div><div class="cl vv"></div><div class="cbar"><div></div></div><div class="cr"><span class="us"></span><span class="lm"></span></div><div class="cinfo"><div>Dispon\u00edvel<b class="dp"></b></div><div>Limite total<b class="lt"></b></div></div></div><div class="cact"><button class="b1" type="button">🛍️ Lançar compra</button><button class="b2" type="button">✏️ Editar</button></div>';
+    w.innerHTML = '<div class="ccard"><div class="ct"><span class="n"></span><span class="pg"></span></div><div class="cl" style="margin-top:12px">Fatura atual</div><div class="cv"></div><div class="cl vv"></div><div class="cbar"><div></div></div><div class="cr"><span class="us"></span><span class="lm"></span></div><div class="cinfo"><div>Dispon\u00edvel<b class="dp"></b></div><div>Limite total<b class="lt"></b></div></div></div><div class="cact"><button class="b0" type="button">✅ Pagar fatura</button><button class="b1" type="button">🛍️ Lançar compra</button><button class="b2" type="button">✏️ Editar</button></div>';
     const cc = w.querySelector('.ccard'); cc.style.background = grad(c.cor);
     w.querySelector('.n').textContent = c.nome; w.querySelector('.cv').textContent = fmt(f);
     w.querySelector('.vv').textContent = (c.fechamento ? 'Fecha ' + diaTxt(c, c.fechamento) + ' · ' : '') + 'Vence ' + vencTxt(c); w.querySelector('.cbar div').style.width = pct + '%';
-    w.querySelector('.us').textContent = 'Gasto no mês ' + fmt(f);
-    w.querySelector('.lm').textContent = lim > 0 ? (st.oculto ? '••' : Math.round(f / lim * 100) + '% do limite') : 'Sem limite';
-    w.querySelector('.dp').textContent = lim > 0 ? fmt(lim - f) : '—'; w.querySelector('.lt').textContent = lim > 0 ? fmt(lim) : '—';
+    const pe = w.querySelector('.pg');
+    if (pg > 0 && usado <= 0) { pe.textContent = '✓ Paga'; pe.className = 'pg ok'; }
+    else if (pg > 0) pe.textContent = 'Falta ' + fmt(usado);
+    else { pe.textContent = '💳'; pe.style.background = 'none'; }
+    w.querySelector('.us').textContent = pg > 0 ? 'Pago ' + fmt(pg) : 'Gasto no mês ' + fmt(f);
+    w.querySelector('.lm').textContent = lim > 0 ? (pg > 0 && usado <= 0 ? 'Limite liberado' : (st.oculto ? '••' : Math.round(usado / lim * 100) + '% do limite')) : 'Sem limite';
+    w.querySelector('.dp').textContent = lim > 0 ? fmt(lim - usado) : '—'; w.querySelector('.lt').textContent = lim > 0 ? fmt(lim) : '—';
     cc.onclick = () => abrirFatura(c.id);
+    w.querySelector('.b0').onclick = () => abrirPagar(c);
     w.querySelector('.b1').onclick = () => abrirCC(c);
     w.querySelector('.b2').onclick = () => abrirCartao(c);
     box.appendChild(w);
   });
   if (!$('sh-ccd').classList.contains('hidden')) pintarFatura();
+  if (!$('sh-pag').classList.contains('hidden')) pintarPagar();
 }
 function abrirFatura(id) { st.ctId = id; pintarFatura(); $('sh-ccd').classList.remove('hidden'); }
 function pintarFatura() {
   const c = st.cartoes.find(x => x.id === st.ctId); if (!c) { closeSheets(); return; }
   $('cd-nome').textContent = c.nome;
-  $('cd-sub').textContent = 'Fatura de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) + ' · ' + fmt(fatura(c));
+  const pgC = pagoFat(c);
+  $('cd-sub').textContent = 'Fatura de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) + ' · ' + fmt(fatura(c)) + (pgC > 0 ? ' · pago ' + fmt(pgC) + (faltaFat(c) > 0 ? ' · falta ' + fmt(faltaFat(c)) : ' ✓') : '');
   const h = $('cd-lista'), l = st.ccomp.filter(x => x.cartao_id === c.id && x.mes === mesKey()); h.innerHTML = '';
   if (!l.length) h.innerHTML = '<div class="muted small" style="border:0">Nenhuma compra nesta fatura.</div>';
   l.forEach(x => {
@@ -2124,6 +2170,86 @@ $('ca-excluir').onclick = async () => {
   const { error } = await sb.from('fin_cartoes').delete().eq('id', st.caEdit);
   if (error) return toast(erroMC(error));
   await carregarMC(); closeSheets(); render(); toast('Cartão excluído');
+};
+/* ---------- Pagar fatura ---------- */
+function contaDoCartao(c) {
+  const doMes = fixas().concat(varis());
+  return c.despesa_id ? doMes.find(d => d.id === c.despesa_id) || null : null;
+}
+function sugerirConta(c) {
+  const doMes = fixas().concat(varis()), lig = contaDoCartao(c); if (lig || c.despesa_id) return lig;
+  const nm = c.nome.toLowerCase();
+  return doMes.find(d => catDe(d).id === 'cartao' && d.nome.toLowerCase().includes(nm)) || null;
+}
+function cartaoDaConta(d) { return st.cartoes.find(c => c.despesa_id === d.id) || null; }
+function abrirPagar(c) {
+  if (st.cpErro) return toast('Falta rodar o arquivo pagar-fatura.sql no Supabase.');
+  st.ctId = c.id; st.pgModo = faltaFat(c) > 0 || !pagoFat(c) ? 'tudo' : 'parte'; $('pg-err').textContent = '';
+  const doMes = fixas().concat(varis()), lig = sugerirConta(c), sel = $('pg-conta'); sel.innerHTML = '';
+  const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+  op('', 'Nenhuma');
+  doMes.slice().sort((a, b) => (catDe(b).id === 'cartao') - (catDe(a).id === 'cartao')).forEach(d => op(d.id, catDe(d).e + ' ' + d.nome));
+  sel.value = lig ? lig.id : '';
+  pintarPagar(true);
+  closeSheets(); $('sh-pag').classList.remove('hidden');
+}
+function pintarPagar(reset) {
+  const c = st.cartoes.find(x => x.id === st.ctId); if (!c) { closeSheets(); return; }
+  const f = fatura(c), pg = pagoFat(c), falta = faltaFat(c);
+  $('pg-title').textContent = 'Pagar fatura · ' + c.nome;
+  $('pg-sub').textContent = 'Fatura de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) + (c.vencimento ? ' · vence ' + vencTxt(c) : '');
+  $('pg-sum').innerHTML = '<div>Fatura<b></b></div><div class="g">Pago<b></b></div><div class="w">Falta<b></b></div>';
+  const bs = $('pg-sum').querySelectorAll('b'); bs[0].textContent = fmt(f); bs[1].textContent = fmt(pg); bs[2].textContent = fmt(falta);
+  $('pg-modo').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === st.pgModo));
+  if (reset) $('pg-valor').value = st.pgModo === 'tudo' && falta > 0 ? falta.toFixed(2).replace('.', ',') : '';
+  const h = $('pg-lista'), l = pagosFat(c); h.innerHTML = '';
+  l.forEach(x => {
+    const d = document.createElement('div');
+    d.innerHTML = '<span>Pagamento<small></small></span><span style="display:flex;gap:8px;align-items:center"><b></b><button class="del" type="button" style="color:var(--dim);padding:6px">🗑</button></span>';
+    d.querySelector('small').textContent = new Date(x.criado_em).toLocaleDateString('pt-BR') + ' · ' + nomeDe(x.user_id);
+    d.querySelector('b').textContent = fmt(x.valor);
+    const del = d.querySelector('.del');
+    del.onclick = async () => {
+      if (del.dataset.s !== '1') { del.dataset.s = '1'; del.textContent = 'Apagar?'; setTimeout(() => { del.dataset.s = ''; del.textContent = '🗑'; }, 3000); return; }
+      const { error } = await sb.from('fin_cartoes_pagamentos').delete().eq('id', x.id);
+      if (error) return toast(erroMC(error));
+      st.cpag = st.cpag.filter(y => y.id !== x.id); await sincronizarConta(c); render(); toast('Pagamento apagado');
+    };
+    h.appendChild(d);
+  });
+}
+$('pg-modo').onclick = (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  st.pgModo = b.dataset.m; pintarPagar(true);
+  if (st.pgModo === 'parte') setTimeout(() => $('pg-valor').focus(), 50);
+};
+$('cd-pagar').onclick = () => { const c = st.cartoes.find(x => x.id === st.ctId); if (c) abrirPagar(c); };
+async function sincronizarConta(c) {
+  const d = contaDoCartao(c); if (!d) return;
+  const quitada = fatura(c) > 0 ? faltaFat(c) <= 0 : pagoFat(c) > 0, mes = mesKey(), esta = st.pagos.has(d.id);
+  if (quitada === esta) return;
+  const { error } = quitada
+    ? await sb.from('fin_pagamentos').insert({ despesa_id: d.id, mes, casal_id: st.membro.casal_id })
+    : await sb.from('fin_pagamentos').delete().eq('despesa_id', d.id).eq('mes', mes);
+  if (!error) quitada ? st.pagos.add(d.id) : st.pagos.delete(d.id);
+}
+$('f-pag').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const c = st.cartoes.find(x => x.id === st.ctId); if (!c) return;
+  const v = parseValor($('pg-valor').value), conta = $('pg-conta').value || null;
+  if (Number.isNaN(v) || v <= 0) return void ($('pg-err').textContent = fatura(c) > 0 && faltaFat(c) <= 0 ? 'Essa fatura já está paga.' : 'Digite quanto você pagou. Ex.: 850,00');
+  $('pg-salvar').disabled = true;
+  if (conta !== (c.despesa_id || null)) {
+    const r = await sb.from('fin_cartoes').update({ despesa_id: conta }).eq('id', c.id);
+    if (!r.error) c.despesa_id = conta;
+  }
+  const { data, error } = await sb.from('fin_cartoes_pagamentos').insert({ cartao_id: c.id, casal_id: st.membro.casal_id, user_id: st.user.id, valor: v, mes: mesKey() }).select().single();
+  $('pg-salvar').disabled = false;
+  if (error) { $('pg-err').textContent = /fin_cartoes_pagamentos|schema cache|relation/i.test(error.message || '') ? 'Falta rodar o arquivo pagar-fatura.sql no Supabase.' : erroMC(error); return; }
+  st.cpag.unshift(data);
+  await sincronizarConta(c);
+  closeSheets(); render();
+  toast(faltaFat(c) > 0 ? '✓ Pagamento registrado · falta ' + fmt(faltaFat(c)) : '✓ Fatura paga · limite liberado');
 };
 function abrirCC(c) {
   st.ctId = c.id; $('cc-sub').textContent = c.nome + ' · fatura de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
