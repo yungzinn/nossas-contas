@@ -687,7 +687,8 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 <div class="actions"><button class="btn ghost" type="button" data-close>Fechar</button></div></div></div>
 <!-- Folha: g&#xE1;s -->
 <div class="sheet-bg hidden" id="sh-gas"><form class="sheet" id="f-gas"><div class="grab"></div><h3 id="gs-title">Troca de botij&#xE3;o</h3>
-<label class="field"><span>Data da troca</span><input class="input" type="date" id="gs-data"></label>
+<label class="field"><span>Come&#xE7;ou a usar em</span><input class="input" type="date" id="gs-data"></label>
+<label class="field"><span>Acabou em <span class="muted small">(deixe vazio se ainda est&#xE1; em uso)</span></span><input class="input" type="date" id="gs-fim"></label>
 <div class="amount"><span>R$</span><input id="gs-valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
 <div class="field"><span>Quem pagou</span><div class="cmp-mode" id="gs-quem"></div></div>
 <label class="field" id="gs-lancw" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="gs-lanc" style="width:20px;height:20px;accent-color:#8b5cf6"><span style="margin:0;font-size:14px;color:var(--ink)">Lan&#xE7;ar tamb&#xE9;m em "Gastos do m&#xEA;s"</span></label>
@@ -1789,7 +1790,8 @@ function renderGas() {
   if (st.gsErro) { box.innerHTML = '<div class="empty"><div class="e">🔥</div>Falta rodar o arquivo <b>atualizar.sql</b> no Supabase para liberar o gás.</div>'; return; }
   const l = st.gas.slice().sort((a, b) => a.data.localeCompare(b.data));
   const total = l.reduce((s, x) => s + Number(x.valor), 0);
-  const durs = l.slice(1).map((x, i) => diasEntre(l[i].data, x.data)).filter(d => d > 0);
+  const durDe = (x, i) => x.fim ? diasEntre(x.data, x.fim) : (l[i + 1] ? diasEntre(x.data, l[i + 1].data) : null);
+  const durs = l.map(durDe).filter(d => d > 0);
   const media = durs.length ? durs.reduce((s, d) => s + d, 0) / durs.length : null;
   $('gs-total').textContent = fmt(total); $('gs-qtd').textContent = l.length;
   $('gs-media').textContent = media ? Math.round(media) + ' dias' : '—';
@@ -1805,10 +1807,10 @@ function renderGas() {
   if (!l.length) { box.innerHTML = '<div class="empty"><div class="e">🔥</div>Nenhum botijão registrado.<br>Toque em <b>+ Nova troca</b> quando trocarem o gás.</div>'; return; }
   l.slice().reverse().forEach((x, ri) => {
     const i = l.length - 1 - ri, prox = l[i + 1];
-    const dur = prox ? diasEntre(x.data, prox.data) + ' dias de duração' : 'em uso há ' + Math.max(0, diasEntre(x.data, hoje())) + ' dias';
+    const dur = x.fim ? 'acabou ' + fmtData(x.fim) + ' · durou ' + diasEntre(x.data, x.fim) + ' dias' : prox ? diasEntre(x.data, prox.data) + ' dias de duração' : 'em uso há ' + Math.max(0, diasEntre(x.data, hoje())) + ' dias';
     const el = document.createElement('div'); el.className = 'item';
     el.innerHTML = '<div class="ic">🔥</div><div class="mid"><div class="t"></div><div class="s"><span class="wh"></span></div></div><div class="val"><span class="vv"></span></div>';
-    el.querySelector('.t').textContent = fmtData(x.data);
+    el.querySelector('.t').textContent = 'Início ' + fmtData(x.data);
     el.querySelector('.wh').textContent = 'Pago por ' + nomeDe(x.user_id) + ' · ' + dur;
     el.querySelector('.vv').textContent = fmt(x.valor);
     el.onclick = () => abrirGas(x); box.appendChild(el);
@@ -1821,21 +1823,23 @@ function pintarGsQuem() {
 function abrirGas(x) {
   st.gsEdit = x ? x.id : null; st.gQuem = x ? x.user_id : st.user.id;
   $('gs-title').textContent = x ? 'Editar troca' : 'Troca de botijão';
-  $('gs-data').value = x ? x.data : hoje(); $('gs-valor').value = x ? Number(x.valor).toFixed(2).replace('.', ',') : '';
+  $('gs-data').value = x ? x.data : hoje(); $('gs-fim').value = x && x.fim ? x.fim : ''; $('gs-valor').value = x ? Number(x.valor).toFixed(2).replace('.', ',') : '';
   $('gs-lanc').checked = !x; $('gs-lancw').classList.toggle('hidden', !!x); $('gs-excluir').classList.toggle('hidden', !x); $('gs-err').textContent = '';
   pintarGsQuem(); closeSheets(); $('sh-gas').classList.remove('hidden'); if (!x) setTimeout(() => $('gs-valor').focus(), 80);
 }
 $('b-nova-gs').onclick = () => abrirGas(null);
-const erroGs = (e) => /fin_gas|schema cache|relation/i.test((e && e.message) || '') ? 'Falta rodar o arquivo atualizar.sql no Supabase.' : errMsg(e);
+const erroGs = (e) => /fim/i.test((e && e.message) || '') ? 'Falta rodar o arquivo gas-fim.sql no Supabase.' : /fin_gas|schema cache|relation/i.test((e && e.message) || '') ? 'Falta rodar o arquivo atualizar.sql no Supabase.' : errMsg(e);
 $('f-gas').onsubmit = async (ev) => {
   ev.preventDefault();
-  const valor = parseValor($('gs-valor').value), data = $('gs-data').value;
+  const valor = parseValor($('gs-valor').value), data = $('gs-data').value, fim = $('gs-fim').value || null;
   if (Number.isNaN(valor)) return void ($('gs-err').textContent = 'Digite o valor pago. Ex.: 120,00');
-  if (!data) return void ($('gs-err').textContent = 'Escolha a data da troca.');
+  if (!data) return void ($('gs-err').textContent = 'Escolha a data em que começou a usar.');
+  if (fim && fim < data) return void ($('gs-err').textContent = 'A data em que acabou não pode ser antes do início.');
+  const comFim = (o) => (fim || (st.gsEdit && (st.gas.find(g => g.id === st.gsEdit) || {}).fim)) ? Object.assign(o, { fim }) : o;
   $('gs-salvar').disabled = true; const cid = st.membro.casal_id; let err = null;
   if (st.gsEdit) {
     const old = st.gas.find(g => g.id === st.gsEdit);
-    ({ error: err } = await sb.from('fin_gas').update({ data, valor, user_id: st.gQuem }).eq('id', st.gsEdit));
+    ({ error: err } = await sb.from('fin_gas').update(comFim({ data, valor, user_id: st.gQuem })).eq('id', st.gsEdit));
     if (!err && old && old.despesa_id) await sb.from('fin_despesas').update({ valor, data, mes: data.slice(0, 7) }).eq('id', old.despesa_id);
   } else {
     let despId = null;
@@ -1843,7 +1847,7 @@ $('f-gas').onsubmit = async (ev) => {
       const r = await sb.from('fin_despesas').insert({ nome: 'Gás de cozinha', valor, vencimento: null, categoria: 'moradia', tipo: 'variavel', data, mes: data.slice(0, 7), casal_id: cid, user_id: st.gQuem }).select().single();
       err = r.error; if (r.data) { despId = r.data.id; st.despesas.push(r.data); }
     }
-    if (!err) ({ error: err } = await sb.from('fin_gas').insert({ casal_id: cid, user_id: st.gQuem, data, valor, despesa_id: despId }));
+    if (!err) ({ error: err } = await sb.from('fin_gas').insert(comFim({ casal_id: cid, user_id: st.gQuem, data, valor, despesa_id: despId })));
   }
   $('gs-salvar').disabled = false;
   if (err) { $('gs-err').textContent = erroGs(err); return; }
