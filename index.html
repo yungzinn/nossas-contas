@@ -473,8 +473,9 @@ body{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
     <div class="err" id="cp-err"></div>
     <input class="input" id="cp-busca" type="search" placeholder="🔍 Pesquisar na lista…" autocomplete="off" style="margin-top:6px">
     <div id="cp-box"></div>
-    <button class="btn ghost" id="cp-limpar" style="margin-top:16px">Desmarcar tudo (nova compra)</button>
-    <div class="hint">Itens "Todo mês" ficam na lista de todos os meses, com as marcações zeradas. "Só desta compra" vale só para o mês escolhido. Vocês dois veem as marcações na hora.</div>
+    <button class="btn" id="cp-final" type="button" style="margin-top:16px">&#x2705; Finalizar compra</button>
+    <button class="btn ghost" id="cp-limpar" style="margin-top:10px">Desmarcar o carrinho</button>
+    <div class="hint">Marquem o que pegaram e toquem em <b>Finalizar compra</b>: os itens ficam salvos com a data e o valor, e o que faltou continua na lista para a pr&#xF3;xima compra. Itens "Todo mês" ficam na lista de todos os meses, com as marcações zeradas. "Só desta compra" vale só para o mês escolhido. Vocês dois veem as marcações na hora.</div>
   </section>
 
   <!-- Gás -->
@@ -1026,7 +1027,7 @@ async function carregarPagos() {
   const [pg, fe, cm, ct, cpr, cta, gs, ida] = await Promise.all([
     sb.from('fin_pagamentos').select('despesa_id').eq('mes', mesKey()),
     sb.from('fin_fechamentos').select('user_id,valor').eq('mes', mesKey()),
-    sb.from('fin_compras_marcas').select('item_id').eq('mes', mesKey()),
+    sb.from('fin_compras_marcas').select('*').eq('mes', mesKey()),
     sb.from('fin_compras_totais').select('*').eq('mes', mesKey()).maybeSingle(),
     sb.from('fin_compras_precos').select('*'),
     sb.from('fin_compras_totais').select('mes,valor'),
@@ -1035,7 +1036,7 @@ async function carregarPagos() {
   ]);
   st.cPrecos = cpr.data || []; st.cTotAll = cta.data || []; st.gas = gs.data || []; st.gsErro = !!gs.error;
   st.cIdas = ida.data || []; st.idErro = !!ida.error;
-  st.cMarcas = new Set((cm.data || []).map(x => x.item_id)); st.cTot = ct.data || null;
+  st.cMarcas = new Set((cm.data || []).map(x => x.item_id)); st.cMIda = new Map((cm.data || []).map(x => [x.item_id, x.ida_id || null])); st.cTot = ct.data || null;
   st.pagos = new Set((pg.data || []).map(p => p.despesa_id));
   st.fech = Object.fromEntries((fe.data || []).map(f => [f.user_id, Number(f.valor)]));
 }
@@ -1501,7 +1502,10 @@ function renderCompras() {
   $('cp-cont').textContent = feitos.length + ' de ' + itens.length + (itens.length === 1 ? ' item' : ' itens');
   $('cp-bar').style.width = (itens.length ? Math.round(feitos.length / itens.length * 100) : 0) + '%';
   renderIdas();
-  $('cp-limpar').classList.toggle('hidden', !feitos.length);
+  const carrinho = feitos.filter(i => !st.cMIda.get(i.id));
+  $('cp-limpar').classList.toggle('hidden', !carrinho.length);
+  $('cp-final').classList.toggle('hidden', !carrinho.length || st.idErro);
+  $('cp-final').textContent = '✅ Finalizar compra (' + carrinho.length + (carrinho.length === 1 ? ' item)' : ' itens)');
   box.innerHTML = '';
   if (!itens.length) { box.innerHTML = '<div class="empty"><div class="e">🛒</div>Lista vazia. Escreva o primeiro item acima.<br>Os itens "Todo mês" voltam sozinhos nos próximos meses.</div>'; return; }
   const sec = (tit, lista, done) => {
@@ -1530,7 +1534,10 @@ function renderCompras() {
   const f1 = ach(falta), f2 = ach(feitos);
   if (bq && !f1.length && !f2.length) { box.innerHTML = '<div class="empty" style="padding:22px">Nenhum item encontrado para essa pesquisa.</div>'; return; }
   sec('🛒 Falta pegar', f1, false);
-  sec('✅ No carrinho', f2, true);
+  sec('✅ No carrinho', f2.filter(i => !st.cMIda.get(i.id)), true);
+  idasMes().slice().reverse().forEach(x => sec('🧾 Comprado em ' + fmtData(x.data) + (x.descricao ? ' · ' + x.descricao : '') + ' · ' + fmt(x.valor), f2.filter(i => st.cMIda.get(i.id) === x.id), true));
+  const orf = f2.filter(i => { const d = st.cMIda.get(i.id); return d && !idasMes().some(x => x.id === d); });
+  sec('🧾 Já comprados', orf, true);
 }
 function abrirItem(i) {
   st.itEdit = i.id; $('it-nome').value = i.nome; $('it-qtd').value = i.qtd || ''; $('it-err').textContent = '';
@@ -1562,7 +1569,7 @@ $('f-item').onsubmit = async (ev) => {
 };
 async function alternarItem(i) {
   const mes = mesKey(), estava = st.cMarcas.has(i.id);
-  estava ? st.cMarcas.delete(i.id) : st.cMarcas.add(i.id); renderCompras();
+  estava ? st.cMarcas.delete(i.id) : st.cMarcas.add(i.id); st.cMIda.delete(i.id); renderCompras();
   const { error } = estava
     ? await sb.from('fin_compras_marcas').delete().eq('item_id', i.id).eq('mes', mes)
     : await sb.from('fin_compras_marcas').insert({ item_id: i.id, mes, casal_id: st.membro.casal_id });
@@ -1622,14 +1629,14 @@ $('f-lista').onsubmit = async (ev) => {
 };
 $('cp-limpar').onclick = async () => {
   const b = $('cp-limpar');
-  if (b.dataset.s !== '1') { b.dataset.s = '1'; b.textContent = 'Toque de novo para desmarcar tudo'; setTimeout(() => { b.dataset.s = ''; b.textContent = 'Desmarcar tudo (nova compra)'; }, 3000); return; }
-  b.dataset.s = ''; b.textContent = 'Desmarcar tudo (nova compra)';
-  const { error } = await sb.from('fin_compras_marcas').delete().eq('mes', mesKey());
+  if (b.dataset.s !== '1') { b.dataset.s = '1'; b.textContent = 'Toque de novo para desmarcar tudo'; setTimeout(() => { b.dataset.s = ''; b.textContent = 'Desmarcar o carrinho'; }, 3000); return; }
+  b.dataset.s = ''; b.textContent = 'Desmarcar o carrinho';
+  const { error } = await sb.from('fin_compras_marcas').delete().eq('mes', mesKey()).is('ida_id', null);
   if (error) { toast(erroCmp(error)); return; }
-  st.cMarcas = new Set(); renderCompras(); toast('Lista desmarcada');
+  st.cMarcas.forEach(id => { if (!st.cMIda.get(id)) st.cMarcas.delete(id); }); renderCompras(); toast('Lista desmarcada');
 };
 /* ---------- Compras do mês (várias idas, cada uma com data, valor e nota) ---------- */
-Object.assign(st, { cIdas: [], idErro: false, idEdit: null, idNotas: [] });
+Object.assign(st, { cIdas: [], idErro: false, idEdit: null, idNotas: [], cMIda: new Map(), idFinal: [] });
 const idasMes = () => st.cIdas.filter(x => x.mes === mesKey()).sort((a, b) => a.data.localeCompare(b.data));
 function renderIdas() {
   const box = $('cm-idas'); if (!box) return;
@@ -1642,15 +1649,17 @@ function renderIdas() {
     const n = (x.notas || []).length, el = document.createElement('div'); el.className = 'item';
     el.innerHTML = '<div class="ic">🛒</div><div class="mid"><div class="t"></div><div class="s"><span class="wh"></span></div></div><div class="val"><span class="vv"></span></div>';
     el.querySelector('.t').textContent = fmtData(x.data) + (x.descricao ? ' · ' + x.descricao : '');
-    el.querySelector('.wh').textContent = nomeDe(x.user_id) + (n ? ' · 🧾 ' + n + (n === 1 ? ' nota' : ' notas') : '') + (x.despesa_id ? ' · em Gastos do mês' : '');
+    const ni = [...st.cMIda.values()].filter(v => v === x.id).length;
+    el.querySelector('.wh').textContent = nomeDe(x.user_id) + (ni ? ' · ' + ni + (ni === 1 ? ' item' : ' itens') : '') + (n ? ' · 🧾 ' + n + (n === 1 ? ' nota' : ' notas') : '') + (x.despesa_id ? ' · em Gastos do mês' : '');
     el.querySelector('.vv').textContent = fmt(x.valor);
     el.onclick = () => abrirIda(x); box.appendChild(el);
   });
 }
-function abrirIda(x) {
+function abrirIda(x, final) {
+  st.idFinal = final || [];
   st.idEdit = x ? x.id : null; st.idNotas = x ? (x.notas || []).slice() : []; $('co-err').textContent = ''; $('nf-err').textContent = '';
   $('co-title').textContent = x ? 'Editar compra' : 'Nova compra';
-  $('co-sub').textContent = 'Compras de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  $('co-sub').textContent = st.idFinal.length ? st.idFinal.length + (st.idFinal.length === 1 ? ' item do carrinho' : ' itens do carrinho') + ' vão ficar salvos nesta compra. O que faltou continua na lista.' : 'Compras de ' + st.mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   $('co-data').value = x ? x.data : dataPadrao();
   $('co-desc').value = x ? (x.descricao || '') : '';
   $('co-valor').value = x && x.valor != null ? String(Number(x.valor).toFixed(2)).replace('.', ',') : '';
@@ -1659,6 +1668,7 @@ function abrirIda(x) {
   renderNotas(); $('sh-comp').classList.remove('hidden'); if (!x) setTimeout(() => $('co-valor').focus(), 80);
 }
 $('cp-total').onclick = () => abrirIda(null);
+$('cp-final').onclick = () => abrirIda(null, itensDoMes().filter(i => st.cMarcas.has(i.id) && !st.cMIda.get(i.id)).map(i => i.id));
 $('f-comp').onsubmit = async (ev) => {
   ev.preventDefault();
   const valor = parseValor($('co-valor').value);
@@ -1685,6 +1695,11 @@ $('f-comp').onsubmit = async (ev) => {
   $('co-salvar').disabled = false;
   if (err) { $('co-err').textContent = erroCmp(err); return; }
   st.cIdas = st.cIdas.filter(i => i.id !== row.id).concat([row]);
+  if (!atual && st.idFinal.length) {
+    const r = await sb.from('fin_compras_marcas').update({ ida_id: row.id }).eq('mes', mesKey()).in('item_id', st.idFinal);
+    if (r.error) toast(/ida_id/.test(r.error.message || '') ? 'Compra salva, mas falta rodar o arquivo finalizar-compra.sql no Supabase.' : erroCmp(r.error));
+    else st.idFinal.forEach(id => st.cMIda.set(id, row.id));
+  }
   closeSheets(); render(); toast(despId ? '✓ Compra salva e somada em Gastos do mês' : '✓ Compra salva');
 };
 $('co-limpar').onclick = async () => {
@@ -1694,7 +1709,7 @@ $('co-limpar').onclick = async () => {
   const { error } = await sb.from('fin_compras_idas').delete().eq('id', x.id);
   if (error) { $('co-err').textContent = erroCmp(error); return; }
   if (x.despesa_id) { await sb.from('fin_despesas').delete().eq('id', x.despesa_id); st.despesas = st.despesas.filter(d => d.id !== x.despesa_id); }
-  st.cIdas = st.cIdas.filter(i => i.id !== x.id); closeSheets(); render(); toast('Compra excluída');
+  st.cIdas = st.cIdas.filter(i => i.id !== x.id); st.cMIda.forEach((v, k) => { if (v === x.id) st.cMIda.set(k, null); }); closeSheets(); render(); toast('Compra excluída (os itens voltaram para o carrinho)');
 };
 
 /* ---------- Preços, notas fiscais, comparação ---------- */
@@ -1865,6 +1880,10 @@ $('gs-excluir').onclick = async () => {
 /* ---------- Novidades ---------- */
 // Para cada versão nova, adicione um objeto NO TOPO desta lista.
 const NOVIDADES = [
+  { versao: 'Versão de 20/12/2026', itens: [
+    ['✅', 'Finalizar compra', 'Na Lista de compras, marquem o que pegaram e toquem em Finalizar compra: os itens ficam salvos com a data e o valor. O que faltou continua na lista para a próxima compra.'],
+    ['🔥', 'Quando o gás acabou', 'No Gás de cozinha, cada botijão agora tem a data em que começou e a data em que acabou.'],
+  ] },
   { versao: 'Versão de 05/12/2026', itens: [
     ['🧾', 'Notas fiscais nas compras', 'Na Lista de compras, cada ida ao mercado tem data, valor total e foto ou PDF da nota (até 8). Várias compras no mesmo mês somam em Gastos do mês.'],
     ['📊', 'Comparar preços', 'Anote o preço de cada item (✏️) e veja o histórico, o mais barato, o mais caro e quanto subiu ou desceu. O botão "Comparar preços e compras" mostra o total de cada mês lado a lado.'],
